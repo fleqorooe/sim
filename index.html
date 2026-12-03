@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>시뮬레이션</title>
+<!-- 화면 키보드가 올라오면 화면 높이가 줄어들게 해서(interactive-widget) 입력칸이 키보드 위에 오게 한다. -->
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#16181d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  html, body { margin:0; height:100%; background:#16181d; overflow:hidden; overscroll-behavior:none; }
+  iframe { position:fixed; inset:0; width:100%; height:100%; border:0; background:#16181d; }
+</style>
+</head>
+<body>
+<!-- 게임 본체(Apps Script 웹앱)를 그대로 끼워 넣는다. 이 페이지는 크롬이 앱으로 설치할 수 있게 해 주는 껍데기다. -->
+<iframe id="game" title="시뮬레이션" src="https://script.google.com/macros/s/AKfycbzMoogiQtE-bHP5qXoXTjf-SPLhPDFWFYVo51R2h_kR-ZHMdAWjqhQ57Cehg_8V7E8u/exec"
+  allow="fullscreen; clipboard-read; clipboard-write; screen-wake-lock" allowfullscreen></iframe>
+<script>
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+</script>
+</body>
+</html>
