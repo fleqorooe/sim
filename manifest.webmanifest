@@ -3,7 +3,7 @@
   "short_name": "시뮬레이션",
   "description": "가수 인생 시뮬레이션",
   "lang": "ko",
-  "start_url": "./",
+  "start_url": "./?app=1",
   "scope": "./",
   "id": "./",
   "display": "fullscreen",

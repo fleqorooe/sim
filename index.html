@@ -26,15 +26,21 @@
 </head>
 <body>
 <!-- 게임 본체(Apps Script 웹앱)를 그대로 끼워 넣는다. 이 페이지는 크롬이 앱으로 설치할 수 있게 해 주는 껍데기다. -->
-<iframe id="game" title="시뮬레이션" allow="fullscreen; clipboard-read; clipboard-write; screen-wake-lock" allowfullscreen></iframe>
+<iframe id="game" title="시뮬레이션"></iframe>
 <script>
   (function () {
     var GAME = 'https://script.google.com/macros/s/AKfycbzMoogiQtE-bHP5qXoXTjf-SPLhPDFWFYVo51R2h_kR-ZHMdAWjqhQ57Cehg_8V7E8u/exec';
     // 지금 어떤 방식으로 열렸는지 게임에 알려 준다: fullscreen(설치한 전체화면 앱) · standalone(주소창 없는 앱) · browser(브라우저 탭).
     // 전체화면 앱이면 게임이 브라우저의 전체화면 기능을 따로 쓰지 않는다(아래쪽 안내 문구가 뜨지 않는다).
     var is = function (m) { try { return window.matchMedia('(display-mode: ' + m + ')').matches; } catch (e) { return false; } };
-    var mode = is('fullscreen') ? 'fullscreen' : is('standalone') ? 'standalone' : 'browser';
-    document.getElementById('game').src = GAME + '?shell=' + mode;
+    // 설치한 앱의 아이콘으로 열면 주소에 app=1이 붙는다(앱 정보 파일의 시작 주소). 화면 방식을 알아내지 못해도 이것으로 앱인 줄 안다.
+    var launched = /[?&]app=1(&|$)/.test(location.search || '');
+    var mode = is('fullscreen') ? 'fullscreen' : (is('standalone') || is('minimal-ui')) ? 'standalone' : launched ? 'fullscreen' : 'browser';
+    var frame = document.getElementById('game');
+    // 설치한 앱에서는 게임에 브라우저의 전체화면 기능을 허락하지 않는다. 앱이 이미 전체화면이고,
+    // 게임이 그 기능을 쓰면 안내 문구가 뜨는 데다 화면 맨 위(카메라 구멍 띠)를 쓰지 못하게 되기 때문이다. 브라우저 탭으로 열었을 때만 허락한다.
+    frame.setAttribute('allow', (mode === 'browser' ? 'fullscreen; ' : '') + 'clipboard-read; clipboard-write; screen-wake-lock');
+    frame.src = GAME + '?shell=' + mode;
     // 화면 키보드가 올라와 보이는 영역이 줄면 게임 틀도 그만큼 줄인다(입력칸이 키보드 위에 오게).
     var vv = window.visualViewport, root = document.documentElement;
     if (vv) {
