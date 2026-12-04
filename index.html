@@ -47,6 +47,32 @@
       var fit = function () { root.style.setProperty('--vv-h', vv.height + 'px'); root.style.setProperty('--vv-top', vv.offsetTop + 'px'); };
       vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); fit();
     }
+    // 전체화면 앱에서 화면 맨 위(카메라 구멍 띠)까지 쓰기: 크롬은 앱을 막 열었을 때 이 설정(viewport-fit=cover)을 반영하지 않고
+    // 맨 위 띠를 비워 두었다가, 키보드가 한 번 올라온 뒤에야 반영한다. 그래서 열자마자 설정을 잠깐 뺐다가 다시 넣어 크롬이 다시 살피게 한다.
+    // 이미 맨 위까지 쓰고 있으면(카메라 구멍 여백 값이 0보다 크면) 건드리지 않는다. 화면이 바뀔 때(다시 보일 때·크기가 바뀔 때)마다 몇 번만 시도한다.
+    var meta = document.querySelector('meta[name="viewport"]'), COVER = meta.getAttribute('content'), PLAIN = COVER.replace(/,\s*viewport-fit=cover/, '');
+    var probe = document.createElement('div');
+    probe.style.cssText = 'position:fixed;top:0;left:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px)';
+    document.body.appendChild(probe);
+    var covered = function () { var c = window.getComputedStyle(probe); return (parseFloat(c.paddingTop) || 0) + (parseFloat(c.paddingRight) || 0) + (parseFloat(c.paddingLeft) || 0) > 0; };
+    var tries = 0, total = 0, last = 0, timers = [];
+    var nudge = function () {
+      // 한 번 열려 있는 동안 모두 합쳐 24번까지만 한다(카메라 구멍이 없는 화면에서 끝없이 되풀이하지 않게).
+      if (mode !== 'fullscreen' || document.visibilityState !== 'visible' || covered() || tries >= 8 || total >= 24) return;
+      tries++; total++; last = Date.now();
+      meta.setAttribute('content', PLAIN);
+      setTimeout(function () { meta.setAttribute('content', COVER); }, 120);
+    };
+    var plan = function () {
+      timers.forEach(clearTimeout); tries = 0;
+      timers = [300, 900, 1800, 3000, 5000, 8000].map(function (ms) { return setTimeout(nudge, ms); });
+    };
+    if (mode === 'fullscreen') {
+      plan();
+      document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') plan(); });
+      // 화면 크기가 바뀌면(접기·펴기, 키보드) 다시 살핀다. 방금 설정을 뺐다 넣은 탓에 생긴 크기 변화는 무시한다.
+      var again = 0; window.addEventListener('resize', function () { if (Date.now() - last < 1500) return; clearTimeout(again); again = setTimeout(plan, 500); });
+    }
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
   })();
 </script>
