@@ -14,14 +14,14 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
-  /* 화면 전체를 게임과 같은 바탕색으로 채운다(카메라 구멍이 있는 맨 위 띠도 검은색이 아니라 같은 색으로 보인다). */
   html, body { margin:0; height:100%; background:#16181d; overflow:hidden; overscroll-behavior:none; }
-  /* 게임은 카메라 구멍·둥근 모서리를 피한 안쪽에 놓는다. 키보드가 올라오면(--vv-h) 그만큼 낮아진다. */
+  /* 게임이 화면 맨 위(카메라 구멍이 있는 띠)까지 차지한다: 게임 머리글의 첫 줄(왼쪽 날짜·오른쪽 보유현금)이 가운데 카메라 구멍 양옆에 놓인다.
+     옆·아래는 둥근 모서리와 동작 막대를 피한 안쪽에 두고, 키보드가 올라오면(--vv-h) 그만큼 낮아진다. */
   #game { position:fixed; border:0; background:#16181d;
     left:env(safe-area-inset-left, 0px);
-    top:calc(env(safe-area-inset-top, 0px) + var(--vv-top, 0px));
+    top:var(--vv-top, 0px);
     width:calc(100% - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
-    height:calc(var(--vv-h, 100dvh) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
+    height:calc(var(--vv-h, 100dvh) - env(safe-area-inset-bottom, 0px)); }
 </style>
 </head>
 <body>
